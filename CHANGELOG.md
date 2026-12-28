@@ -236,6 +236,10 @@ was accepted and `find_popup_root_surface` never returned, which froze the compo
 still has a role object. Previously a second request was accepted and created a second `xdg_toplevel` or
 `xdg_popup` for the same surface.
 
+`wl_subcompositor.get_subsurface` now answers with `wl_subcompositor.bad_surface` when the surface still has a
+`wl_subsurface` object, also when the parent of that object has been destroyed. Previously the second request
+was accepted in that case.
+
 ## 0.7.0
 
 ### Breaking changes
