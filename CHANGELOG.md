@@ -228,6 +228,10 @@ which belongs to the parent, is committed with the parent now.
 subsurface is no longer held back by a synchronized ancestor. Previously the cached state stayed
 unapplied until the subsurface committed again.
 
+`xdg_surface.get_popup` now answers with `xdg_wm_base.invalid_popup_parent` when the parent would make the
+popup its own ancestor, for example two surfaces that are made popups of each other. Previously the cycle
+was accepted and `find_popup_root_surface` never returned, which froze the compositor.
+
 ## 0.7.0
 
 ### Breaking changes
