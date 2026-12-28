@@ -157,6 +157,8 @@ pub use handlers::{XdgPositionerUserData, XdgShellSurfaceUserData, XdgSurfaceUse
 
 #[cfg(test)]
 mod popup_parent_tests;
+#[cfg(test)]
+mod role_object_tests;
 
 /// The role of an XDG toplevel surface.
 pub const XDG_TOPLEVEL_ROLE: &str = "xdg_toplevel";

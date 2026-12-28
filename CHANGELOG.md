@@ -232,6 +232,10 @@ unapplied until the subsurface committed again.
 popup its own ancestor, for example two surfaces that are made popups of each other. Previously the cycle
 was accepted and `find_popup_root_surface` never returned, which froze the compositor.
 
+`xdg_surface.get_toplevel` and `xdg_surface.get_popup` now answer with `xdg_wm_base.role` when the `xdg_surface`
+still has a role object. Previously a second request was accepted and created a second `xdg_toplevel` or
+`xdg_popup` for the same surface.
+
 ## 0.7.0
 
 ### Breaking changes
