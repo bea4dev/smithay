@@ -861,6 +861,22 @@ struct CursorState<G: AsFd + 'static> {
     previous_output_scale: Option<Scale<f64>>,
     #[cfg(feature = "renderer_pixman")]
     pixman_renderer: Option<PixmanRenderer>,
+    /// The last attempt to draw a cursor buffer failed, and that was logged
+    buffer_failure_logged: bool,
+}
+
+impl<G: AsFd + 'static> CursorState<G> {
+    /// Log that the cursor can not use its plane because its buffer could not be set up.
+    ///
+    /// This is tried again for every frame, so only the first failure in a row is logged.
+    fn log_buffer_failure(&mut self, plane: plane::Handle, action: &str, err: &dyn std::fmt::Display) {
+        if !std::mem::replace(&mut self.buffer_failure_logged, true) {
+            warn!(
+                "failed to {} the buffer for cursor {:?}, compositing the cursor until it works again: {}",
+                action, plane, err
+            );
+        }
+    }
 }
 
 #[derive(Debug, thiserror::Error, Copy, Clone)]
@@ -1273,6 +1289,7 @@ where
                             allocator: cursor_allocator,
                             framebuffer_exporter,
                             previous_output_scale: None,
+                            buffer_failure_logged: false,
                             previous_output_transform: None,
                             #[cfg(feature = "renderer_pixman")]
                             pixman_renderer,
@@ -1455,6 +1472,7 @@ where
                 allocator: cursor_allocator,
                 framebuffer_exporter,
                 previous_output_scale: None,
+                buffer_failure_logged: false,
                 previous_output_transform: None,
                 #[cfg(feature = "renderer_pixman")]
                 pixman_renderer,
@@ -3472,7 +3490,7 @@ where
         ) {
             Ok(buffer) => buffer,
             Err(err) => {
-                debug!("failed to create cursor buffer: {}", err);
+                cursor_state.log_buffer_failure(plane_info.handle, "create", &err);
                 return None;
             }
         };
@@ -3492,10 +3510,7 @@ where
                 return None;
             }
             Err(err) => {
-                debug!(
-                    "failed to export framebuffer for cursor {:?}: {}",
-                    plane_info.handle, err
-                );
+                cursor_state.log_buffer_failure(plane_info.handle, "export", &err);
                 return None;
             }
         };
@@ -3606,7 +3621,7 @@ where
                         Ok(())
                     },
                 )
-                .inspect_err(|err| debug!("Failed to map cursor buffer: {err}"))
+                .inspect_err(|err| cursor_state.log_buffer_failure(plane_info.handle, "map", err))
                 .ok()?;
 
             if let Err(err) = ret {
@@ -3614,6 +3629,8 @@ where
                 return None;
             }
         };
+
+        cursor_state.buffer_failure_logged = false;
 
         let src = Rectangle::from_size(cursor_buffer_size).to_f64();
         let dst = Rectangle::new(cursor_plane_location, cursor_plane_size);
