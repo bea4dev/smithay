@@ -16,6 +16,10 @@ be implemented and explicitly start a `DnDGrab` for wayland DnD-operations to wo
 implement `DndGrabHandler` and the `SeatHandler`s `PointerFocus` and `TouchFocus`-types to implement
 the new `DndFocus` trait.
 
+`GrabType` has a new variant, `TabletTool`: a drag a client started with the serial of a tablet
+tool's down, which `WaylandDndGrabHandler::tablet_tool_has_grab` accepted. The default of that new
+method refuses such drags, as before.
+
 `GbmFramebufferExporter::new` now accepts a `NodeFilter` as import node, which
 enables accepting dmabufs originating from any node.
 

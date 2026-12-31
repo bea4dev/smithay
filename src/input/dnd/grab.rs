@@ -35,6 +35,9 @@ pub enum GrabType {
     Pointer,
     /// Touch input was validated for the requested grab
     Touch,
+    /// A tablet tool's tip was validated for the requested grab, by
+    /// [`WaylandDndGrabHandler::tablet_tool_has_grab`](crate::wayland::selection::data_device::WaylandDndGrabHandler::tablet_tool_has_grab)
+    TabletTool,
 }
 
 /// Grab during a client-initiated DnD operation.

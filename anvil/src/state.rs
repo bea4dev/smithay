@@ -232,6 +232,8 @@ impl<BackendData: Backend> WaylandDndGrabHandler for AnvilState<BackendData> {
                     serial,
                 );
             }
+            // anvil does not validate tablet tool grabs.
+            GrabType::TabletTool => source.cancel(),
         }
     }
 }

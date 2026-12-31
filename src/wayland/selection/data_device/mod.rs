@@ -136,7 +136,7 @@ pub trait WaylandDndGrabHandler: SeatHandler + Sized {
     ///   during the drag'n'drop.
     /// * `seat` - The seat on which the DnD operation was started
     /// * `serial` - Serial passed and validated for the grab
-    /// * `type_` - If the grab was validated for pointer or touch input
+    /// * `type_` - If the grab was validated for pointer, touch or tablet tool input
     fn dnd_requested<S: Source>(
         &mut self,
         source: S,
@@ -147,6 +147,17 @@ pub trait WaylandDndGrabHandler: SeatHandler + Sized {
     ) {
         source.cancel();
         let _ = (icon, seat, type_);
+    }
+
+    /// Whether `serial` is that of a tablet tool's implicit grab, the one its tip started.
+    ///
+    /// A client that takes tablet input starts a drag with the serial of the tool's
+    /// `zwp_tablet_tool_v2.down`, which is neither the pointer's nor the touch's. Return `true` to
+    /// accept such a drag: it is then requested with [`GrabType::TabletTool`]. The default refuses
+    /// it.
+    fn tablet_tool_has_grab(&mut self, seat: &Seat<Self>, serial: Serial) -> bool {
+        let _ = (seat, serial);
+        false
     }
 }
 
